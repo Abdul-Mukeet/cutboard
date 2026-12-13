@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block title %}Projects · {% endblock %}
+{% block main %}
+    {% if not tools_ok %}
+        <div class="alert alert-danger">ffmpeg and ffprobe were not found. Install ffmpeg so uploads and exports work.</div>
+    {% endif %}
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Your projects</h1>
+            <p class="text-secondary mb-0">{{ items | length }} project{{ "" if items | length == 1 else "s" }} · {{ asset_count }} file{{ "" if asset_count == 1 else "s" }} in your media library</p>
+        </div>
+        <form class="d-flex gap-2" method="post" action="{{ url_for('create_project') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input class="form-control" name="name" placeholder="New project name" maxlength="60" aria-label="Project name">
+            <button class="btn btn-primary text-nowrap" type="submit">+ New project</button>
+        </form>
+    </div>
+
+    {% if items %}
+        <div class="row g-3">
+            {% for item in items %}
+                {% set p = item.project %}
+                <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                    <div class="card project-card h-100">
+                        <a href="{{ url_for('editor', project_id=p.id) }}" class="project-cover">
+                            {% if item.cover %}<img src="{{ item.cover }}" alt="">{% else %}<span>&#127916;</span>{% endif %}
+                            <span class="cover-time">{{ item.duration | time }}</span>
+                        </a>
+                        <div class="card-body">
+                            <a class="h6 d-block text-truncate text-reset text-decoration-none" href="{{ url_for('editor', project_id=p.id) }}" title="{{ p.name }}">{{ p.name }}</a>
+                            <p class="small text-secondary mb-2">{{ item.clips }} clip{{ "" if item.clips == 1 else "s" }} · edited {{ p.updated_at[:10] }}</p>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-primary" href="{{ url_for('editor', project_id=p.id) }}">Open</a>
+                                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#rename-{{ p.id }}">Rename</button>
+                                <form method="post" action="{{ url_for('delete_project', project_id=p.id) }}" onsubmit="return confirm('Delete this project? Your media library is kept.')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                </form>
+                            </div>
+                            <form id="rename-{{ p.id }}" class="collapse mt-2" method="post" action="{{ url_for('rename_project', project_id=p.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="input-group input-group-sm">
+                                    <input class="form-control" name="name" value="{{ p.name }}" maxlength="60" required aria-label="New name">
+                                    <button class="btn btn-outline-light" type="submit">Save</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p class="lead mb-2">No projects yet.</p>
+            <p class="text-secondary mb-0">Create a project, upload some clips, arrange them on the timeline and export an MP4.</p>
+        </div>
+    {% endif %}
+{% endblock %}

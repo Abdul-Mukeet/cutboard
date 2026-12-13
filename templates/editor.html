@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+{% block title %}{{ project.name }} · {% endblock %}
+{% block body_class %}editor-page{% endblock %}
+{% block nav_middle %}
+    <form class="project-name-form d-none d-md-flex" method="post" action="{{ url_for('rename_project', project_id=project.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="editor">
+        <input class="form-control form-control-sm project-name" name="name" value="{{ project.name }}" maxlength="60" required aria-label="Project name"
+               onchange="this.form.submit()">
+    </form>
+    <span id="save-status" class="save-status ms-3 small"></span>
+    <button id="btn-export" class="btn btn-sm btn-primary ms-3" type="button">Export</button>
+{% endblock %}
+{% block content %}
+<div class="editor">
+    <div class="small-screen-note">Cutboard's editor needs a larger screen. Please use a laptop or desktop.</div>
+
+    <aside id="bin" class="panel bin">
+        <div class="panel-head">
+            <h2 class="panel-title mb-0">Media</h2>
+            <label class="btn btn-sm btn-outline-light mb-0">Upload<input id="upload-input" type="file" multiple hidden
+                accept=".mp4,.mov,.webm,.m4v,.mp3,.wav,.m4a,.aac,.ogg,.jpg,.jpeg,.png,.webp"></label>
+        </div>
+        <div id="bin-list" class="bin-list"></div>
+        <p id="bin-empty" class="text-secondary small p-3">Upload videos, music or images, or drop files here. Then drag them onto the timeline.</p>
+    </aside>
+
+    <section class="stage">
+        <div class="preview-wrap"><canvas id="preview-canvas" aria-label="Video preview"></canvas></div>
+        <div class="transport">
+            <button id="btn-start" class="btn btn-sm btn-outline-light" title="Go to start (Home)">&#9198;</button>
+            <button id="btn-play" class="btn btn-sm btn-light play-btn" title="Play (Space)">&#9654;</button>
+            <button id="btn-end" class="btn btn-sm btn-outline-light" title="Go to end (End)">&#9197;</button>
+            <span class="timecode"><span id="time-current">00:00.00</span> / <span id="time-total">00:00.00</span></span>
+        </div>
+    </section>
+
+    <aside class="panel props">
+        <div id="props" class="props-body"></div>
+    </aside>
+
+    <section class="timeline-area">
+        <div class="toolbar">
+            <button id="btn-undo" class="btn btn-sm btn-outline-light" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+            <button id="btn-redo" class="btn btn-sm btn-outline-light" title="Redo (Ctrl+Y)">&#8631; Redo</button>
+            <span class="toolbar-sep"></span>
+            <button id="btn-split" class="btn btn-sm btn-outline-light" title="Split at playhead (S)">&#9986; Split</button>
+            <button id="btn-delete" class="btn btn-sm btn-outline-light" title="Delete (Del)">&#128465; Delete</button>
+            <button id="btn-add-text" class="btn btn-sm btn-outline-light" title="Add title (T)">T&#8202; Add title</button>
+            <span class="toolbar-sep"></span>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="snap-toggle" checked>
+                <label class="form-check-label small" for="snap-toggle">Snap</label>
+            </div>
+            <label class="ms-auto small d-flex align-items-center gap-2">Zoom
+                <input id="zoom" type="range" class="form-range zoom" min="8" max="400" value="60"></label>
+        </div>
+        <div id="timeline" class="timeline"></div>
+    </section>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<div class="modal fade" id="export-modal" tabindex="-1" aria-labelledby="export-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="export-title">Export video</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Renders your timeline to an MP4 file (H.264 video, AAC audio).</p>
+                <p id="export-summary" class="text-secondary small"></p>
+                <button id="export-start" class="btn btn-primary mb-3">Start export</button>
+                <h3 class="h6">Recent exports</h3>
+                <ul id="export-list" class="list-group"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+    <script id="editor-data" type="application/json">{{ data | tojson }}</script>
+    <script type="module" src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

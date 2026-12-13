@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+{% block title %}Error · {% endblock %}
+{% block main %}
+    <div class="text-center py-5">
+        <div class="display-1 fw-bold text-secondary">{{ code }}</div>
+        <p class="lead">Sorry, {{ message }}.</p>
+        <a class="btn btn-outline-light" href="{{ url_for('projects') }}">Back to projects</a>
+    </div>
+{% endblock %}

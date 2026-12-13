@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Register · {% endblock %}
+{% block main %}
+    <div class="auth-card card mx-auto mt-4">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-1">Create an account</h1>
+            <p class="text-secondary">Edit videos right in your browser.</p>
+            <form method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input class="form-control" id="username" name="username" value="{{ username }}" autocomplete="username"
+                           required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]+" autofocus>
+                    <div class="form-text">3–30 characters: letters, numbers, dot, dash or underscore.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" required minlength="8">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="confirmation">Confirm password</label>
+                    <input class="form-control" id="confirmation" name="confirmation" type="password" autocomplete="new-password" required minlength="8">
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Register</button>
+            </form>
+            <p class="mt-3 mb-0 text-center small">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+        </div>
+    </div>
+{% endblock %}
